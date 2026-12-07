@@ -2,20 +2,20 @@
 
 /* Based loosely on the adafruit code */
 
-/* Note my sensor is possibly broken so don't know if this works */
-
 #define HTU21DF_I2CADDR		0x40	// HTU21DF I2C address
 
 #define HTU21DF_READTEMP	0xE3	// Read Temperature
 #define HTU21DF_READHUM		0xE5	// Read Humidity
 #define HTU21DF_WRITEREG	0xE6	// Write Register
 #define HTU21DF_READREG		0xE7	// Read Register
-#define HTU21DF_RESET		0xEF	// Reset
+#define HTU21DF_RESET		0xFE	// Reset
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdint.h>
+#include <errno.h>
+#include <string.h>
 
 #include <math.h>
 
@@ -137,8 +137,10 @@ int main(int argc, char **argv) {
 
 	/* reset */
 	buffer[0] = HTU21DF_RESET;
-	if ( (write(i2c_fd, &buffer, 1)) !=1) {
-		fprintf(stderr,"Error writing!\n");
+	result=write(i2c_fd, &buffer, 1);
+	if ( result !=1) {
+		fprintf(stderr,"Error writing: %d! (%s)\n",
+			result,strerror(errno));
 		return -1;
 	}
 
@@ -149,7 +151,7 @@ int main(int argc, char **argv) {
 	buffer[0] = HTU21DF_READREG;
 	if ( (write(i2c_fd, &buffer, 1)) !=1) {
 		fprintf(stderr,"Error writing!\n");
-		return -1;
+//		return -1;
 	}
 
 	/* read a byte, should be 2 */
